@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Частный ИИ для бизнеса</title>
+  <meta name="description" content="Языковая модель на нашем сервере в России: запросы не уходят во внешние ИИ-сервисы, тексты не сохраняются. API совместим с OpenAI. Пилот 2–4 недели.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="landing">
+  <a class="skip" href="#main">К содержимому</a>
+
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="/">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><circle cx="16" cy="16" r="4.5"/></svg>
+        <span data-brand>Частный ИИ</span>
+      </a>
+      <nav class="nav" aria-label="Разделы">
+        <a href="#tasks">Задачи</a>
+        <a href="#api">Подключение</a>
+        <a href="#pilot">Пилот</a>
+        <a href="#faq">Вопросы</a>
+        <a class="btn btn--small" href="/demo/" data-demo>Демо-чат</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="eyebrow mono">API, совместимый с OpenAI</p>
+          <h1>ИИ, который держит ваши данные <span class="perimeter-word">внутри периметра</span></h1>
+          <p class="lead">Языковая модель работает на нашем сервере в России. Запросы не уходят в зарубежные ИИ-сервисы, а тексты запросов мы не сохраняем. Подключается к вашим системам заменой одной строки в коде.</p>
+          <div class="cta">
+            <a class="btn btn--signal" href="/demo/" data-demo>Попробовать демо</a>
+            <a class="btn" href="#request">Оставить заявку на пилот</a>
+          </div>
+          <div class="facts mono">
+            <span>ключ и лимит на каждого клиента</span>
+            <span>учёт токенов для счёта</span>
+            <span>пилот 2–4 недели</span>
+          </div>
+        </div>
+
+        <figure class="flow" aria-label="Схема: запрос из вашего приложения попадает на наш сервер, обрабатывается шлюзом и моделью и не уходит во внешние ИИ-сервисы">
+          <div class="node">
+            <span class="node__title">Ваше приложение</span>
+            <span class="node__meta">сайт · 1С · CRM · бот</span>
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="perimeter">
+            <span class="perimeter__tag mono">наш сервер · РФ</span>
+            <div class="node node--in">
+              <span class="node__title">Шлюз</span>
+              <span class="node__meta">ключ · лимиты · учёт токенов</span>
+            </div>
+            <div class="arrow" aria-hidden="true"></div>
+            <div class="node node--in">
+              <span class="node__title">Языковая модель</span>
+              <span class="node__meta">открытая модель на нашем железе</span>
+            </div>
+          </div>
+          <div class="blocked">
+            <span class="blocked__x" aria-hidden="true">×</span>
+            <span class="mono">внешние ИИ-сервисы: обращений нет</span>
+          </div>
+          <figcaption class="ledger mono">
+            <span>хранится: <b>ключ, время, число токенов</b></span>
+            <span>не хранится: <b>тексты запросов и ответов</b></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="tasks">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>С чего обычно начинают</h2>
+          <p class="muted">Берём одну рутинную задачу со словами и документами, настраиваем под неё ассистента и меряем результат на вашей работе.</p>
+        </div>
+        <ul class="rows">
+          <li class="row"><h3>Ответы по документам компании</h3><p>Сотрудник задаёт вопрос обычным языком и получает ответ из ваших регламентов, договоров и инструкций.</p></li>
+          <li class="row"><h3>Черновики писем и сообщений</h3><p>Типовые ответы клиентам по вашим шаблонам и тону. Человек проверяет и отправляет.</p></li>
+          <li class="row"><h3>Разбор входящих</h3><p>Из письма, заявки или счёта выделяем суть, сумму и срок и раскладываем по полям вашей системы.</p></li>
+          <li class="row"><h3>Краткие пересказы</h3><p>Длинные документы и переписки сжимаются до нескольких пунктов.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="api">
+      <div class="wrap api">
+        <div class="section__head">
+          <h2>Подключение: одна строка</h2>
+          <p class="muted">Шлюз повторяет API OpenAI. Любая библиотека или приложение, которое умеет работать с ним, подключается заменой адреса и ключа.</p>
+          <ul class="checklist">
+            <li>Потоковые ответы и обычные запросы</li>
+            <li>Свой ключ и месячный лимит токенов на каждого клиента</li>
+            <li>Модель за названием можно заменить, ваш код не меняется</li>
+          </ul>
+        </div>
+        <pre class="code" tabindex="0"><code><span class="c"># pip install openai</span>
+from openai import OpenAI
+
+client = OpenAI(
+    <span class="c"># единственное, что меняется: адрес и ключ</span>
+    base_url="<span class="hl" data-origin>https://ваш-домен.ru</span>/v1",
+    api_key="sk-…",
+)
+reply = client.chat.completions.create(
+    model="assistant",
+    messages=[{"role": "user", "content": "Привет!"}],
+)
+print(reply.choices[0].message.content)</code></pre>
+      </div>
+    </section>
+
+    <section class="section" id="honest">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>Честно о возможностях</h2>
+          <p class="muted">Мы работаем на моделях среднего размера на собственном сервере. Это не крупнейшие облачные модели, и мы говорим об этом заранее.</p>
+        </div>
+        <div class="honest">
+          <div>
+            <h3>Хорошо подходит</h3>
+            <ul>
+              <li>ответы по вашим документам и базе знаний</li>
+              <li>черновики писем и сообщений</li>
+              <li>извлечение сумм, сроков и реквизитов из текста</li>
+              <li>сортировка обращений по темам</li>
+              <li>пересказы и краткие выжимки</li>
+            </ul>
+          </div>
+          <div class="honest--no">
+            <h3>Пока не для этого</h3>
+            <ul>
+              <li>сложные многошаговые расчёты и рассуждения</li>
+              <li>длинные тексты уровня публикации</li>
+              <li>решения без проверки человеком: модель может ошибаться, итог остаётся за сотрудником</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pilot">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>Как проходит пилот</h2>
+          <p class="muted">Условия пилота обсуждаем после заявки. Продолжать или нет, решаете по результатам.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Созвон на 30 минут</h3><p>Разбираем задачу и выясняем, какие данные нельзя выносить за пределы компании.</p></li>
+          <li><h3>Подключение</h3><p>Выдаём ключ с лимитом и настраиваем ассистента под вашу задачу.</p></li>
+          <li><h3>2–4 недели в работе</h3><p>Вы пробуете на реальных задачах, раз в неделю созваниваемся и разбираем, где модель не справилась.</p></li>
+          <li><h3>Решение</h3><p>Продолжаем по подписке или останавливаемся без обязательств.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section__head"><h2>Вопросы</h2></div>
+        <div class="faq">
+          <details><summary>Где хранятся наши данные?</summary><p>Запросы обрабатываются на нашем сервере. Тексты запросов и ответов не сохраняются. В учёте остаются только ключ, время и количество токенов: по ним мы выставляем счёт.</p></details>
+          <details><summary>Какая это модель?</summary><p>Открытая языковая модель, запущенная на нашем оборудовании. Конкретную модель подбираем под вашу задачу и можем заменить без изменений в вашем коде.</p></details>
+          <details><summary>Что если модель ошибётся?</summary><p>Модели ошибаются, поэтому процесс строим так, чтобы итоговое решение принимал человек, а в сомнительных случаях ассистент говорил, что не уверен. В договоре мы фиксируем границы ответственности.</p></details>
+          <details><summary>Можно ли поставить это на сервер в нашей компании?</summary><p>Этот вариант обсуждаем индивидуально, расскажите о нём в заявке.</p></details>
+          <details><summary>Сколько это стоит?</summary><p>Зависит от задачи и объёма. На пилоте вы получаете ключ с лимитом, а цену обсуждаем по его итогам, когда видно реальный расход.</p></details>
+          <details><summary>Как подключиться из нашей системы?</summary><p>Любое приложение и библиотека с поддержкой OpenAI API работают после замены адреса и ключа. Если у вас 1С, CRM или бот, расскажите, что используете, и мы подскажем схему.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="request">
+      <div class="wrap request">
+        <div class="section__head">
+          <h2>Заявка на пилот</h2>
+          <p class="muted">Опишите задачу в двух словах. Мы свяжемся с вами, чтобы договориться о созвоне. Продавать вам лишнее не будем: если модель не подойдёт для вашей задачи, скажем об этом сразу.</p>
+          <p class="muted" data-telegram-wrap hidden>Или напишите в Telegram: <a data-telegram href="#">@</a></p>
+          <p class="muted">Почта: <a data-email href="#"></a></p>
+        </div>
+
+        <div>
+          <form class="form" id="lead-form" novalidate>
+            <div class="field">
+              <label for="f-name">Как к вам обращаться</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="f-company">Компания</label>
+              <input id="f-company" name="company" type="text" autocomplete="organization" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="f-contact">Как с вами связаться</label>
+              <input id="f-contact" name="contact" type="text" maxlength="200" required aria-describedby="f-contact-hint">
+              <span class="hint" id="f-contact-hint">Телефон, почта или Telegram</span>
+            </div>
+            <div class="field">
+              <label for="f-message">Какую задачу хотите решить</label>
+              <textarea id="f-message" name="message" maxlength="2000"></textarea>
+            </div>
+            <div class="hp" aria-hidden="true">
+              <label for="f-website">Сайт</label>
+              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <label class="consent" for="f-consent">
+              <input id="f-consent" name="consent" type="checkbox" required>
+              <span>Согласен на обработку персональных данных на условиях <a href="/privacy.html" target="_blank" rel="noopener">политики</a></span>
+            </label>
+            <button class="btn btn--signal" type="submit" id="lead-submit">Отправить заявку</button>
+            <p class="status" id="lead-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="thanks" id="lead-thanks" hidden tabindex="-1">
+            <h3>Заявка принята</h3>
+            <p class="muted">Мы свяжемся с вами по указанному контакту. А пока можно <a href="/demo/" data-demo>попробовать демо-чат</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span>© <span data-year></span> <span data-company></span></span>
+      <span><a href="/privacy.html">Политика обработки персональных данных</a></span>
+    </div>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/landing.js"></script>
+</body>
+</html>
