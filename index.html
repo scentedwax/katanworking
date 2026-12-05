@@ -724,7 +724,7 @@
             <span><i class="cal-sw"></i>недоступно</span>
             <span class="cal-hint">Записаться: <a href="https://t.me/katanworking">@katanworking</a></span>
           </div>
-          <noscript><p class="cal-legend">Свободно: суббота и воскресенье с 10:00 до 21:00, в будни с 18:00 до 21:00.</p></noscript>
+          <noscript><p class="cal-legend">Включите JavaScript, чтобы увидеть календарь. Свободное время уточняйте в Telegram: @katanworking.</p></noscript>
         </div>
       </section>
 
@@ -795,6 +795,7 @@
     </div>
   </main>
 
+  <script src="schedule.js"></script>
   <script>
     (function() {
       // Бинарный дождь
@@ -874,9 +875,6 @@
       // Календарь свободных слотов (текущая неделя + листание вперёд без ограничений)
       (function() {
         const TZ = 'Europe/Moscow';
-        const OPEN_HOUR = 10;     // начало дня
-        const CLOSE_HOUR = 21;    // конец дня: последний слот заканчивается в 21:00
-        const WEEKDAY_FROM = 18;  // пн–пт свободны с этого часа; сб и вс — весь день
         const DAY = 86400000;
         const HOUR = 3600000;
 
@@ -892,6 +890,18 @@
         const todayBtn = document.getElementById('calToday');
         if (!weekEl || !rangeEl) return;
 
+        // Расписание лежит в schedule.js. Нет файла или в нём ошибка — просто прячем календарь,
+        // остальной сайт это не затрагивает.
+        const cfg = window.CALENDAR_SCHEDULE;
+        const DAY_START = cfg && +cfg.dayStart;
+        const DAY_END = cfg && +cfg.dayEnd;
+        if (!cfg || !(DAY_END > DAY_START)) {
+          const section = document.querySelector('.schedule');
+          if (section) section.hidden = true;
+          return;
+        }
+        const WEEK_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
         let offset = 0; // 0 — текущая неделя, 1 — следующая и т.д.
 
         // «Сейчас» по Москве, записанное как UTC-момент: так вся календарная арифметика
@@ -905,14 +915,28 @@
           return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
         }
 
-        // Первый свободный час дня (или CLOSE_HOUR, если свободного времени уже нет).
-        // Слот свободен, если он ещё не начался.
-        function firstFreeHour(dayIndex, dayMs, now) {
-          const base = dayIndex >= 5 ? OPEN_HOUR : WEEKDAY_FROM;
-          return Math.min(CLOSE_HOUR, Math.max(base, Math.floor((now - dayMs) / HOUR) + 1));
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+        // Час в виде 18:00 (или «18» / «18:30» в короткой записи для узких экранов)
+        function fmt(h, short) {
+          const m = Math.round(h * 60), hh = Math.floor(m / 60), mm = m % 60;
+          return short ? (mm ? hh + ':' + pad(mm) : '' + hh) : pad(hh) + ':' + pad(mm);
         }
 
-        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        // Свободный интервал дня [с, до] или null. Сначала смотрим исключения по дате, потом день недели.
+        function freeRange(dayIndex, dayMs, now) {
+          const key = new Date(dayMs).toISOString().slice(0, 10);
+          const exceptions = cfg.exceptions || {};
+          const r = Object.prototype.hasOwnProperty.call(exceptions, key)
+            ? exceptions[key]
+            : (cfg.week || {})[WEEK_KEYS[dayIndex]];
+          if (!r) return null;
+          let from = Math.max(+r[0], DAY_START);
+          const to = Math.min(+r[1], DAY_END);
+          // hidePast: слот, который уже начался, не считается свободным
+          if (cfg.hidePast) from = Math.max(from, Math.floor((now - dayMs) / HOUR) + 1);
+          return from < to ? [from, to] : null;
+        }
 
         function el(tag, className, text) {
           const node = document.createElement(tag);
@@ -953,10 +977,10 @@
           for (let i = 0; i < 7; i++) {
             const dayMs = monday + i * DAY;
             const d = new Date(dayMs);
-            const from = firstFreeHour(i, dayMs, now);
-            const hasFree = from < CLOSE_HOUR;
+            const range = freeRange(i, dayMs, now);
+            const hasFree = !!range;
             const dateText = d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
-            const timeText = pad(from) + ':00–' + CLOSE_HOUR + ':00';
+            const timeText = hasFree ? fmt(range[0]) + '–' + fmt(range[1]) : '';
 
             const day = el('div', 'cal-day' + (i >= 5 ? ' weekend' : '') + (dayMs === todayMs ? ' today' : '') + (hasFree ? ' free' : ''));
             day.setAttribute('role', 'listitem');
@@ -973,7 +997,9 @@
             bar.setAttribute('aria-hidden', 'true');
             if (hasFree) {
               const fill = el('div', 'cal-fill');
-              fill.style.height = ((CLOSE_HOUR - from) / (CLOSE_HOUR - OPEN_HOUR) * 100) + '%';
+              const span = DAY_END - DAY_START;
+              fill.style.bottom = ((DAY_END - range[1]) / span * 100) + '%';
+              fill.style.height = ((range[1] - range[0]) / span * 100) + '%';
               bar.appendChild(fill);
             }
             day.appendChild(bar);
@@ -982,7 +1008,7 @@
             time.setAttribute('aria-hidden', 'true');
             if (hasFree) {
               time.appendChild(el('span', 'full', timeText));
-              time.appendChild(el('span', 'short', from + '–' + CLOSE_HOUR));
+              time.appendChild(el('span', 'short', fmt(range[0], true) + '–' + fmt(range[1], true)));
             }
             day.appendChild(time);
 
@@ -1004,7 +1030,7 @@
         });
 
         render();
-        // Страница может долго быть открытой: обновляем прошедшие слоты и смену недели
+        // Страница может долго быть открытой: обновляем «сегодня», смену недели и (при hidePast) прошедшее время
         setInterval(render, 60000);
       })();
 
