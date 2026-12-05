@@ -183,6 +183,9 @@ p { margin: 0; }
 .status { min-height: 1.4em; font-size: 0.95rem; }
 .status--error { color: var(--signal-ink); font-weight: 600; }
 .thanks { padding: clamp(20px, 3vw, 32px); border: 2px dashed var(--signal); border-radius: var(--radius); display: grid; gap: 10px; }
+.request-text { width: 100%; padding: 11px 13px; font: 0.9rem/1.5 var(--mono); color: var(--ink); background: var(--paper);
+  border: 1.5px solid var(--line); border-radius: 9px; resize: vertical; }
+.request-text:focus-visible { outline: 3px solid var(--signal); outline-offset: 1px; border-color: var(--signal); }
 
 .foot { padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
 .foot__row { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }

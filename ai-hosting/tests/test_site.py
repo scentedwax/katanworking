@@ -1,4 +1,8 @@
 """Демо-чат без ключа, заявки с лендинга, отдача сайта, заголовки безопасности."""
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -207,3 +211,50 @@ def test_rate_limiter_forgets_idle_keys(monkeypatch):
     now[0] = 100
     limiter.check("e", 5)  # превышен порог → чистка просроченных
     assert set(limiter._hits) == {"e"}
+
+
+# --- сайт должен открываться из любой папки: GitHub Pages в подпапке, файл с диска, шлюз в корне ---
+
+REAL_SITE = Path(__file__).resolve().parent.parent / "site"
+
+
+class _Refs(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refs = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name in ("href", "src") and value:
+                self.refs.append(value)
+
+
+def _local_target(page, ref):
+    """Файл, на который указывает ссылка, или None, если ссылка внешняя или якорь."""
+    if ref.startswith(("#", "mailto:", "tel:", "http://", "https://", "//", "data:")):
+        return None
+    target = (page.parent / ref.split("#")[0].split("?")[0]).resolve()
+    return target / "index.html" if ref.split("#")[0].endswith("/") or target.is_dir() else target
+
+
+def test_site_pages_use_relative_paths_that_exist():
+    pages = sorted(REAL_SITE.rglob("*.html"))
+    assert pages, "в site/ нет страниц"
+    for page in pages:
+        parser = _Refs()
+        parser.feed(page.read_text(encoding="utf-8"))
+        for ref in parser.refs:
+            assert not (ref.startswith("/") and not ref.startswith("//")), f"{page.name}: абсолютный путь {ref}: сломается не в корне домена"
+            target = _local_target(page, ref)
+            if target is not None:
+                assert target.is_file(), f"{page.relative_to(REAL_SITE)}: {ref} → такого файла нет"
+
+
+def test_site_css_fonts_are_relative_and_exist():
+    css = (REAL_SITE / "style.css").read_text(encoding="utf-8")
+    urls = re.findall(r"url\(([^)]+)\)", css)
+    assert urls, "в style.css нет шрифтов"
+    for url in urls:
+        url = url.strip("'\" ")
+        assert not url.startswith("/"), f"абсолютный путь к шрифту {url}"
+        assert (REAL_SITE / url).is_file(), f"шрифта нет: {url}"

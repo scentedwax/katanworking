@@ -17,8 +17,8 @@ def landing_markup() -> str:
     start = html.index('<main id="main">') + len('<main id="main">')
     body = html[start:html.index("</main>")]
     replacements = [
-        ('href="/demo/"', 'href="#chat"'),  # демо-чат — вкладка внутри прототипа
-        ('<a href="/privacy.html" target="_blank" rel="noopener">политики</a>', '<span class="fakelink">политики</span>'),
+        ('href="demo/"', 'href="#chat"'),  # демо-чат — вкладка внутри прототипа
+        ('<a href="privacy.html" target="_blank" rel="noopener">политики</a>', '<span class="fakelink">политики</span>'),
         ('<a data-email href="#"></a>', "hello@example.com"),
     ]
     for old, new in replacements:
