@@ -552,6 +552,21 @@
       color: #00ff41;
     }
 
+    .cal-check {
+      margin-top: 0.8rem;
+      padding-top: 0.7rem;
+      border-top: 1px dashed #2f4a2f;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: #b7f7c0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cal-check.bad {
+      color: #ff9e80;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -803,7 +818,7 @@
       }
 
       // Календарь свободного времени (текущая неделя + листание вперёд без ограничений).
-      // Расписание лежит в schedule.js, его обновляет страница admin.html.
+      // Расписание лежит в schedule.txt — его можно править руками.
       (function() {
         const L = window.CalLib;
         const section = document.querySelector('.schedule');
@@ -816,12 +831,16 @@
         // Нет библиотеки, файла или в нём ошибка — календарь просто не показываем, остальной сайт работает.
         if (!L || !section || !weekEl || !rangeEl) return;
 
-        // Файл расписания грузим с «версией» на каждую минуту: так правка из admin.html
-        // доходит до посетителей за минуту-две, а не застревает в кеше браузера на 10 минут.
-        const script = document.createElement('script');
-        script.src = 'schedule.js?v=' + Math.floor(Date.now() / 60000);
-        script.onload = function() { start(window.CALENDAR_SCHEDULE); };
-        document.head.appendChild(script);
+        // Файл расписания грузим с «версией» на каждую минуту: так правка доходит до посетителей
+        // за минуту-две, а не застревает в кеше браузера. Не загрузился — календарь просто не показываем.
+        fetch('schedule.txt?v=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+          .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+          .then(function(text) {
+            const cfg = L.parseSchedule(text);
+            cfg.warnings.forEach(function(w) { console.warn('schedule.txt, ' + w); });
+            start(cfg);
+          })
+          .catch(function(e) { console.warn('schedule.txt не загрузился:', e); });
 
         function el(tag, className, text) {
           const node = document.createElement(tag);
@@ -836,6 +855,15 @@
           const DAY_END = +cfg.dayEnd;
           let offset = 0; // 0 — текущая неделя, 1 — следующая и т.д.
           section.hidden = false;
+
+          // Адрес сайта с ?check в конце показывает, какие строки schedule.txt не поняты
+          if (/[?&]check\b/.test(location.search)) {
+            const box = el('div', 'cal-check' + (cfg.warnings.length ? ' bad' : ''));
+            box.textContent = cfg.warnings.length
+              ? 'Не понял строки в schedule.txt (они проигнорированы):\n' + cfg.warnings.join('\n')
+              : '✓ schedule.txt прочитан без ошибок.';
+            section.querySelector('.cal').appendChild(box);
+          }
 
           function render() {
             const now = L.mskNow();
@@ -852,10 +880,7 @@
             for (let i = 0; i < 7; i++) {
               const dayMs = monday + i * L.DAY;
               const d = new Date(dayMs);
-              let hours = L.freeHours(cfg, L.dateKey(dayMs), i);
-              // hidePast: слот, который уже начался, не считается свободным
-              if (cfg.hidePast) hours = hours.filter(function(h) { return dayMs + h * L.HOUR > now; });
-              const runs = L.runs(hours);
+              const runs = L.runs(L.freeHours(cfg, L.dateKey(dayMs), i));
               const hasFree = runs.length > 0;
               const dateText = d.getUTCDate() + ' ' + L.MONTHS[d.getUTCMonth()];
               const timeText = runs.map(function(r) { return L.hourLabel(r[0]) + '–' + L.hourLabel(r[1]); }).join(', ');
@@ -911,7 +936,7 @@
           });
 
           render();
-          // Страница может долго быть открытой: обновляем «сегодня», смену недели и (при hidePast) прошедшее время
+          // Страница может долго быть открытой: обновляем «сегодня» и смену недели
           setInterval(render, 60000);
         }
       })();
