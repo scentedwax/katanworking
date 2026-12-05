@@ -400,7 +400,7 @@
       background: #0c130c;
       border: 1px solid #2f4a2f;
       border-radius: 8px;
-      padding: 1rem;
+      padding: 0.8rem 1rem;
     }
 
     .cal-nav {
@@ -408,7 +408,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.8rem;
-      margin-bottom: 0.7rem;
+      margin-bottom: 0.4rem;
     }
 
     .cal-title {
@@ -424,7 +424,7 @@
     }
 
     .cal-sub {
-      min-height: 1.5rem;
+      min-height: 1.3rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -435,8 +435,8 @@
 
     .cal-btn {
       flex-shrink: 0;
-      width: 2.4rem;
-      height: 2.4rem;
+      width: 2.2rem;
+      height: 2.2rem;
       background: transparent;
       border: 1px solid #3b6e3b;
       color: #b7e4b0;
@@ -514,7 +514,7 @@
       font-weight: bold;
       color: #c5e0c5;
       line-height: 1.4;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.25rem;
     }
 
     .cal-day.weekend .cal-dow {
@@ -533,7 +533,7 @@
     /* Столбик дня: от 10:00 (верх) до 21:00 (низ), зелёным закрашено свободное время */
     .cal-bar {
       position: relative;
-      height: 7.5rem;
+      height: 4.5rem;
       overflow: hidden;
       background: #090e09;
       border: 1px solid #172217;
@@ -555,7 +555,7 @@
 
     .cal-time {
       display: block;
-      margin-top: 0.35rem;
+      margin-top: 0.25rem;
       min-height: 1.2em;
       font-size: 0.7rem;
       color: #8bc34a;
@@ -571,7 +571,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem 1.2rem;
-      margin-top: 0.8rem;
+      margin-top: 0.6rem;
       color: #6a8a6a;
       font-size: 0.75rem;
       line-height: 1.5;
@@ -641,7 +641,7 @@
       }
 
       .cal-bar {
-        height: 6rem;
+        height: 4rem;
       }
 
       .cal-dow {
@@ -721,10 +721,9 @@
           <div class="cal-legend">
             <span><i class="cal-sw free"></i>свободно</span>
             <span><i class="cal-sw"></i>недоступно</span>
-            <span>время московское (МСК)</span>
             <span class="cal-hint">Записаться: <a href="https://t.me/katanworking">@katanworking</a></span>
           </div>
-          <noscript><p class="cal-legend">Свободно: суббота и воскресенье с 10:00 до 21:00, в будни с 18:00 до 21:00 (МСК).</p></noscript>
+          <noscript><p class="cal-legend">Свободно: суббота и воскресенье с 10:00 до 21:00, в будни с 18:00 до 21:00.</p></noscript>
         </div>
       </section>
 
