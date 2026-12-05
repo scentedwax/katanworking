@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Календарь — управление</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0c0f;
+      color: #b7e4b0;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1rem 1rem 6.5rem;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      color: #e0f0e0;
+    }
+
+    .link {
+      background: none;
+      border: 0;
+      border-bottom: 1px dashed #3b6e3b;
+      color: #8bc34a;
+      font: inherit;
+      font-size: 0.8rem;
+      padding: 0 0 1px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .link:hover { color: #00ff41; border-color: #00ff41; }
+
+    .box {
+      background: #0c130c;
+      border: 1px solid #2f4a2f;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .box h2 { font-size: 1rem; color: #e0f0e0; margin-bottom: 0.7rem; }
+    .box ol { margin: 0 0 1rem 1.2rem; line-height: 1.7; font-size: 0.9rem; }
+    .box li { margin-bottom: 0.2rem; }
+    .box code { color: #f0e68c; }
+    .box a { color: #b7e4b0; }
+    .box a:hover { color: #00ff41; }
+    .box p { font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.8rem; }
+    .muted { color: #6a8a6a; }
+
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      background: #090e09;
+      border: 1px solid #3b6e3b;
+      color: #e0f0e0;
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.7rem;
+      border-radius: 6px;
+      margin-bottom: 0.8rem;
+    }
+    input:focus { outline: 2px solid #00ff41; outline-offset: 1px; }
+
+    .btn {
+      background: #1f3a1f;
+      border: 1px solid #00ff41;
+      color: #fff;
+      font: inherit;
+      font-size: 0.95rem;
+      padding: 0.7rem 1.4rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover:not(:disabled) { background: #2a4a2a; box-shadow: 0 0 12px #00ff4155; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: default; border-color: #3b6e3b; }
+    .btn:focus-visible, .nav-btn:focus-visible, .dayhead:focus-visible, .slot:focus-visible, .link:focus-visible {
+      outline: 2px solid #00ff41;
+      outline-offset: 2px;
+    }
+
+    .msg { font-size: 0.85rem; line-height: 1.5; margin: 0.4rem 0 0.8rem; min-height: 1.2em; }
+    .msg.err { color: #ff9e80; }
+    .msg.ok { color: #b7f7c0; }
+
+    /* Навигация по неделям */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .nav-title { text-align: center; min-width: 0; }
+    .range { color: #e0f0e0; font-weight: bold; font-size: 1rem; line-height: 1.3; }
+    .sub { min-height: 1.4rem; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #6a8a6a; }
+    .nav-btn {
+      flex-shrink: 0;
+      width: 2.6rem;
+      height: 2.6rem;
+      background: transparent;
+      border: 1px solid #3b6e3b;
+      color: #b7e4b0;
+      font: inherit;
+      border-radius: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn:hover:not(:disabled) { background: #1f3a1f; border-color: #00ff41; color: #fff; }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .hint { font-size: 0.8rem; line-height: 1.6; color: #8aa88a; margin-bottom: 0.9rem; }
+
+    /* Сетка недели: часы по вертикали, дни по горизонтали */
+    .grid {
+      display: grid;
+      grid-template-columns: 2.8rem repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      align-items: stretch;
+    }
+    .hour {
+      align-self: center;
+      text-align: right;
+      padding-right: 0.3rem;
+      font-size: 0.7rem;
+      color: #6a8a6a;
+    }
+    .dayhead {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+      padding: 0.2rem 0 0.35rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dayhead:hover { border-color: #3b6e3b; }
+    .dayhead .dow { display: block; font-size: 0.7rem; color: #6a8a6a; text-transform: uppercase; letter-spacing: 0.5px; }
+    .dayhead.weekend .dow { color: #8bc34a; }
+    .dayhead .date { display: block; font-size: 1rem; font-weight: bold; color: #c5e0c5; line-height: 1.4; }
+    .dayhead.today .date { color: #0a0c0f; background: #f0e68c; border-radius: 4px; width: 1.9em; margin: 0 auto; }
+
+    .slot {
+      height: 2.2rem;
+      background: #090e09;
+      border: 1px solid #172217;
+      border-radius: 6px;
+      color: transparent;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .slot:hover { border-color: #3b6e3b; }
+    .slot:active { transform: scale(0.94); }
+    .slot.on { background: rgba(0, 255, 65, 0.26); border-color: #3b6e3b; color: #c8f7cf; }
+    .slot.on::after { content: "✓"; }
+    .slot.changed { outline: 2px dashed #f0e68c; outline-offset: -3px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.2rem;
+      margin-top: 0.9rem;
+      font-size: 0.75rem;
+      color: #6a8a6a;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: #090e09; border: 1px solid #172217; }
+    .sw.on { background: rgba(0, 255, 65, 0.26); border-color: #3b6e3b; }
+    .sw.changed { outline: 2px dashed #f0e68c; outline-offset: -2px; }
+
+    /* Панель сохранения */
+    .savebar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #0c130c;
+      border-top: 1px solid #2f4a2f;
+      padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+      z-index: 5;
+    }
+    .savebar-in {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .status { flex: 1; font-size: 0.8rem; line-height: 1.4; min-width: 0; }
+    .status.ok { color: #b7f7c0; }
+    .status.err { color: #ff9e80; }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 0.8rem 0.6rem 6.5rem; }
+      .box { padding: 0.8rem; }
+      .grid { grid-template-columns: 2.2rem repeat(7, minmax(0, 1fr)); gap: 3px; }
+      .hour { font-size: 0.62rem; padding-right: 0.2rem; }
+      .dayhead .dow { font-size: 0.62rem; letter-spacing: 0; }
+      .dayhead .date { font-size: 0.85rem; }
+      .slot { height: 2rem; }
+      .btn { padding: 0.7rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1>Календарь — свободное время</h1>
+      <span>
+        <a class="link" href="./">на сайт</a>
+        <button type="button" class="link" id="logout" hidden>выйти</button>
+      </span>
+    </header>
+
+    <!-- Первый вход: подключение к GitHub (один раз) -->
+    <section class="box" id="setup" hidden>
+      <h2>Подключение (один раз)</h2>
+      <p>Чтобы менять расписание прямо отсюда, странице нужен ключ доступа к вашему репозиторию на GitHub. Это делается один раз на этом устройстве:</p>
+      <ol>
+        <li>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание токена на GitHub</a>.</li>
+        <li><b>Token name</b> — любое, например <code>calendar</code>. <b>Expiration</b> — самый длинный срок.</li>
+        <li><b>Repository access</b> → <code>Only select repositories</code> → выберите <code>katanworking</code>.</li>
+        <li><b>Permissions</b> → <code>Repository permissions</code> → <code>Contents</code> → <code>Read and write</code>.</li>
+        <li>Нажмите <b>Generate token</b>, скопируйте токен (начинается с <code>github_pat_</code>) и вставьте сюда:</li>
+      </ol>
+      <input type="password" id="tokenInput" placeholder="github_pat_…" autocomplete="off" spellcheck="false" aria-label="Токен GitHub">
+      <button type="button" class="btn" id="connect">Подключить</button>
+      <p class="msg" id="setupMsg" role="status"></p>
+      <p class="muted">Токен хранится только в этом браузере и никуда, кроме GitHub, не отправляется.</p>
+    </section>
+
+    <!-- Сообщение, если файл расписания не найден / повреждён / нет связи -->
+    <section class="box" id="notice" hidden>
+      <p class="msg err" id="noticeText" role="alert"></p>
+      <button type="button" class="btn" id="noticeBtn"></button>
+    </section>
+
+    <!-- Основной экран -->
+    <section id="editor" hidden>
+      <div class="nav">
+        <button type="button" class="nav-btn" id="prev" aria-label="Предыдущая неделя">◀</button>
+        <div class="nav-title">
+          <div class="range" id="range" aria-live="polite"></div>
+          <div class="sub">
+            <span id="sub">текущая неделя</span>
+            <button type="button" class="link" id="today" hidden>← к текущей неделе</button>
+          </div>
+        </div>
+        <button type="button" class="nav-btn" id="next" aria-label="Следующая неделя">▶</button>
+      </div>
+
+      <p class="hint">Нажмите на час — он станет занят или свободен. Нажмите на число дня — закрыть день целиком (ещё раз — вернуть обычные часы). В конце нажмите «Сохранить».</p>
+
+      <div class="grid" id="grid" role="group" aria-label="Часы недели"></div>
+
+      <div class="legend">
+        <span><i class="sw on"></i>свободно</span>
+        <span><i class="sw"></i>занято</span>
+        <span><i class="sw changed"></i>изменено, ещё не сохранено</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar" hidden>
+    <div class="savebar-in">
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button type="button" class="link" id="cancel" hidden>отменить</button>
+      <button type="button" class="btn" id="save" disabled>Сохранить</button>
+    </div>
+  </div>
+
+  <script src="calendar-lib.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const L = window.CalLib;
+      const REPO = 'scentedwax/katanworking';
+      const BRANCH = 'master';
+      const FILE = 'schedule.js';
+      const API = 'https://api.github.com/repos/' + REPO;
+      const TOKEN_KEY = 'katanCalendarToken';
+      const FILE_HEADER =
+        '// Расписание календаря на сайте.\n' +
+        '// Файл обновляется автоматически страницей управления admin.html — меняйте расписание там.\n' +
+        '// (Если правите вручную: "days" — дата и список СВОБОДНЫХ часов, с которых начинается слот,\n' +
+        '//  например "2026-12-05": [14, 15, 16]; пустой список [] — день полностью занят.)\n';
+      const DEFAULT_CFG = {
+        dayStart: 10, dayEnd: 21,
+        week: { mon: [18, 21], tue: [18, 21], wed: [18, 21], thu: [18, 21], fri: [18, 21], sat: [10, 21], sun: [10, 21] },
+        days: {}, hidePast: false
+      };
+
+      const $ = function (id) { return document.getElementById(id); };
+      let token = '';
+      try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+      let cfg = null;          // расписание, как оно сейчас на GitHub
+      let sha = null;          // версия файла на GitHub (нужна, чтобы не затереть чужую правку)
+      let edits = new Map();   // 'ГГГГ-ММ-ДД' -> Set свободных часов; только дни, которые вы изменили
+      let offset = 0;          // 0 — текущая неделя
+      let busy = false;
+
+      // ---------- Работа с GitHub ----------
+      async function gh(method, path, body) {
+        const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token };
+        if (body) headers['Content-Type'] = 'application/json';
+        const res = await fetch(API + path, { method: method, headers: headers, cache: 'no-store', body: body ? JSON.stringify(body) : undefined });
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        return { status: res.status, data: data };
+      }
+
+      function toB64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function fromB64(b64) {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      // schedule.js — это обычный JS-файл: выполняем его в «песочнице» и забираем результат.
+      function parseSchedule(text) {
+        const w = {};
+        new Function('window', text)(w);
+        const c = w.CALENDAR_SCHEDULE;
+        if (!L.isValid(c)) throw new Error('bad config');
+        c.days = c.days || {};
+        return c;
+      }
+
+      function serialize(c) {
+        const days = {};
+        Object.keys(c.days || {}).sort().forEach(function (k) { days[k] = c.days[k]; });
+        const json = JSON.stringify({ dayStart: c.dayStart, dayEnd: c.dayEnd, week: c.week, days: days, hidePast: !!c.hidePast }, null, 2)
+          // короткие списки чисел — в одну строку: [18, 21]
+          .replace(/\[([^\[\]{}]*?)\]/g, function (m, inner) { return '[' + inner.replace(/\s*\n\s*/g, ' ').trim() + ']'; });
+        return FILE_HEADER + 'window.CALENDAR_SCHEDULE = ' + json + ';\n';
+      }
+
+      // Читает schedule.js с GitHub. Ошибки: { code: 'auth' | 'missing' | 'broken' | 'http' }
+      async function loadFile() {
+        const r = await gh('GET', '/contents/' + FILE + '?ref=' + BRANCH);
+        if (r.status === 401) throw { code: 'auth' };
+        if (r.status === 404) { sha = null; throw { code: 'missing' }; }
+        if (r.status !== 200 || !r.data || !r.data.content) throw { code: 'http', status: r.status };
+        sha = r.data.sha;
+        try { cfg = parseSchedule(fromB64(r.data.content)); } catch (e) { throw { code: 'broken' }; }
+      }
+
+      // ---------- Слоты ----------
+      function allHours() { const a = []; for (let h = +cfg.dayStart; h < +cfg.dayEnd; h++) a.push(h); return a; }
+      function baseSet(key, di) { return new Set(L.freeHours(cfg, key, di)); }
+      function templateSet(key, di) { return new Set(L.freeHours(Object.assign({}, cfg, { days: {} }), key, di)); }
+      function curSet(key, di) { return edits.get(key) || baseSet(key, di); }
+      function same(a, b) { if (a.size !== b.size) return false; let ok = true; a.forEach(function (x) { if (!b.has(x)) ok = false; }); return ok; }
+      function setDay(key, di, set) { if (same(set, baseSet(key, di))) edits.delete(key); else edits.set(key, set); }
+
+      function dirtyCount() {
+        let n = 0;
+        edits.forEach(function (set, key) {
+          const base = baseSet(key, L.dayIndexOf(key));
+          set.forEach(function (h) { if (!base.has(h)) n++; });
+          base.forEach(function (h) { if (!set.has(h)) n++; });
+        });
+        return n;
+      }
+
+      function toggleSlot(key, di, h) {
+        const set = new Set(curSet(key, di));
+        if (set.has(h)) set.delete(h); else set.add(h);
+        setDay(key, di, set);
+        paint();
+      }
+
+      // Число дня: если что-то свободно — закрыть день; если день закрыт — вернуть обычные часы
+      function toggleDay(key, di) {
+        let next;
+        if (curSet(key, di).size) next = new Set();
+        else { const t = templateSet(key, di); next = t.size ? t : new Set(allHours()); }
+        setDay(key, di, next);
+        paint();
+      }
+
+      // ---------- Экран ----------
+      function show(which) {
+        ['setup', 'notice', 'editor'].forEach(function (id) { $(id).hidden = id !== which; });
+        $('savebar').hidden = which !== 'editor';
+        $('logout').hidden = which === 'setup';
+      }
+
+      function setupError(text) { $('setupMsg').className = 'msg err'; $('setupMsg').textContent = text; }
+
+      function showNotice(text, btnText, onClick) {
+        show('notice');
+        $('noticeText').textContent = text;
+        const b = $('noticeBtn');
+        b.textContent = btnText;
+        b.onclick = onClick;
+      }
+
+      function goSetup(message) {
+        token = '';
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        edits.clear();
+        show('setup');
+        $('tokenInput').value = '';
+        if (message) setupError(message); else { $('setupMsg').className = 'msg'; $('setupMsg').textContent = ''; }
+      }
+
+      function renderWeek() {
+        const now = L.mskNow();
+        const todayMs = L.todayStart(now);
+        const monday = L.weekStart(now, offset);
+        $('range').textContent = L.rangeLabel(monday, monday + 6 * L.DAY, new Date(now).getUTCFullYear());
+        $('sub').hidden = offset !== 0;
+        $('today').hidden = offset === 0;
+        $('prev').disabled = offset === 0;
+
+        const grid = $('grid');
+        grid.textContent = '';
+        grid.appendChild(document.createElement('div'));
+        for (let i = 0; i < 7; i++) {
+          const dayMs = monday + i * L.DAY;
+          const d = new Date(dayMs);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'dayhead' + (i >= 5 ? ' weekend' : '') + (dayMs === todayMs ? ' today' : '');
+          b.dataset.key = L.dateKey(dayMs);
+          b.dataset.di = String(i);
+          b.title = 'Закрыть день / вернуть обычные часы';
+          b.setAttribute('aria-label', L.DOW_FULL[i] + ', ' + d.getUTCDate() + ' ' + L.MONTHS[d.getUTCMonth()] + ': закрыть день или вернуть обычные часы');
+          b.innerHTML = '<span class="dow"></span><span class="date"></span>';
+          b.firstChild.textContent = L.DOW[i];
+          b.lastChild.textContent = String(d.getUTCDate());
+          grid.appendChild(b);
+        }
+        for (let h = +cfg.dayStart; h < +cfg.dayEnd; h++) {
+          const label = document.createElement('div');
+          label.className = 'hour';
+          label.textContent = L.hourLabel(h);
+          grid.appendChild(label);
+          for (let i = 0; i < 7; i++) {
+            const dayMs = monday + i * L.DAY;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'slot';
+            b.dataset.key = L.dateKey(dayMs);
+            b.dataset.di = String(i);
+            b.dataset.h = String(h);
+            grid.appendChild(b);
+          }
+        }
+        paint();
+      }
+
+      // Перекрашивает уже построенную сетку (без перерисовки — чтобы не терять фокус)
+      function paint() {
+        const memo = {};
+        function cached(kind, key, di) {
+          const k = kind + key;
+          if (!memo[k]) memo[k] = kind === 'c' ? curSet(key, di) : baseSet(key, di);
+          return memo[k];
+        }
+        $('grid').querySelectorAll('.slot').forEach(function (b) {
+          const key = b.dataset.key, di = +b.dataset.di, h = +b.dataset.h;
+          const on = cached('c', key, di).has(h);
+          const was = cached('b', key, di).has(h);
+          b.classList.toggle('on', on);
+          b.classList.toggle('changed', on !== was);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          const d = new Date(key + 'T00:00:00Z');
+          b.setAttribute('aria-label', L.DOW_FULL[di] + ', ' + d.getUTCDate() + ' ' + L.MONTHS[d.getUTCMonth()] + ', ' + L.hourLabel(h) + ': ' + (on ? 'свободно' : 'занято'));
+        });
+        updateBar();
+      }
+
+      function updateBar(message, kind) {
+        const n = dirtyCount();
+        $('save').disabled = busy || n === 0;
+        $('cancel').hidden = busy || n === 0;
+        const st = $('status');
+        if (message) { st.textContent = message; st.className = 'status ' + (kind || ''); return; }
+        st.className = 'status';
+        st.textContent = n ? 'Изменено слотов: ' + n + '. Не забудьте сохранить.' : 'Нажмите на час, чтобы сменить его статус.';
+      }
+
+      // ---------- Сохранение ----------
+      function buildNext() {
+        const next = JSON.parse(JSON.stringify(cfg));
+        next.days = next.days || {};
+        edits.forEach(function (set, key) {
+          if (same(set, templateSet(key, L.dayIndexOf(key)))) delete next.days[key];
+          else next.days[key] = Array.from(set).sort(function (a, b) { return a - b; });
+        });
+        // Прошедшие недели не храним — файл не разрастается
+        const minKey = L.dateKey(L.weekStart(L.mskNow(), 0));
+        Object.keys(next.days).forEach(function (k) { if (k < minKey) delete next.days[k]; });
+        return next;
+      }
+
+      async function writeFile(next, message) {
+        const body = { message: message, content: toB64(serialize(next)), branch: BRANCH };
+        if (sha) body.sha = sha;
+        return gh('PUT', '/contents/' + FILE, body);
+      }
+
+      async function save() {
+        if (busy || !dirtyCount()) return;
+        busy = true;
+        updateBar('Сохраняю…');
+        // Сообщение об ошибке показываем в самом конце, чтобы его не затёрла обычная подсказка
+        function fail(message) { busy = false; paint(); updateBar(message, 'err'); }
+        try {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const n = dirtyCount();
+            const next = buildNext();
+            const r = await writeFile(next, 'Расписание: изменено слотов — ' + n);
+            if (r.status === 200 || r.status === 201) {
+              cfg = next;
+              sha = r.data.content.sha;
+              edits.clear();
+              busy = false;
+              paint();
+              updateBar('✓ Сохранено. На сайте появится примерно через минуту.', 'ok');
+              return;
+            }
+            if ((r.status === 409 || r.status === 422) && attempt === 0) {
+              // Файл на GitHub успели изменить: подтягиваем свежую версию и пробуем ещё раз
+              await loadFile();
+              continue;
+            }
+            if (r.status === 401) { busy = false; goSetup('Доступ закончился или токен отозван — подключите заново.'); return; }
+            if (r.status === 403 || r.status === 404) return fail('Не получилось сохранить: у токена нет права записи в репозиторий (Contents: Read and write).');
+            return fail('Не получилось сохранить (ошибка GitHub ' + r.status + '). Попробуйте ещё раз.');
+          }
+        } catch (e) {
+          if (e && e.code === 'auth') { busy = false; goSetup('Доступ закончился или токен отозван — подключите заново.'); return; }
+          if (e && e.code) return fail('Не получилось сохранить: расписание на GitHub изменилось. Обновите страницу и повторите.');
+          fail('Нет связи с GitHub. Проверьте интернет и нажмите «Сохранить» ещё раз.');
+        }
+      }
+
+      // ---------- Запуск ----------
+      async function enter() {
+        show('editor');
+        updateBar('Загружаю расписание…');
+        try {
+          await loadFile();
+          offset = 0;
+          renderWeek();
+        } catch (e) {
+          const code = e && e.code;
+          if (code === 'auth') { goSetup('Доступ закончился или токен отозван — подключите заново.'); return; }
+          if (code === 'missing' || code === 'broken') {
+            showNotice(
+              code === 'missing' ? 'Файл расписания (schedule.js) не найден.' : 'Не получилось прочитать файл расписания (schedule.js): возможно, в нём ошибка.',
+              'Создать расписание заново (будни с 18:00, выходные весь день)',
+              async function () {
+                if (!confirm('Текущее содержимое schedule.js будет заменено стандартным расписанием. Продолжить?')) return;
+                const r = await writeFile(DEFAULT_CFG, 'Расписание: создано заново');
+                if (r.status === 200 || r.status === 201) enter();
+                else showNotice('Не получилось записать файл (ошибка GitHub ' + r.status + ').', 'Повторить', enter);
+              });
+            return;
+          }
+          showNotice('Не удалось связаться с GitHub' + (e && e.status ? ' (ошибка ' + e.status + ')' : '') + '. Проверьте интернет.', 'Повторить', enter);
+        }
+      }
+
+      async function connect() {
+        const t = $('tokenInput').value.trim();
+        if (!t) { setupError('Вставьте токен в поле выше.'); return; }
+        token = t;
+        $('connect').disabled = true;
+        $('setupMsg').className = 'msg';
+        $('setupMsg').textContent = 'Проверяю…';
+        try {
+          const r = await gh('GET', '');
+          if (r.status === 401) setupError('GitHub не принял токен. Проверьте, что скопировали его целиком.');
+          else if (r.status !== 200) setupError('Токен не видит репозиторий katanworking (ошибка ' + r.status + '). Проверьте шаг 3.');
+          else if (!r.data || !r.data.permissions || !r.data.permissions.push) setupError('У токена нет права записи. Проверьте шаг 4: Contents → Read and write.');
+          else {
+            try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+            $('setupMsg').textContent = '';
+            enter();
+          }
+        } catch (e) {
+          setupError('Нет связи с GitHub. Проверьте интернет.');
+        }
+        $('connect').disabled = false;
+      }
+
+      // ---------- События ----------
+      $('connect').addEventListener('click', connect);
+      $('tokenInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') connect(); });
+      $('logout').addEventListener('click', function () {
+        if (dirtyCount() && !confirm('Есть несохранённые изменения. Выйти без сохранения?')) return;
+        goSetup('');
+      });
+      $('grid').addEventListener('click', function (e) {
+        const b = e.target.closest('button');
+        if (!b || busy) return;
+        if (b.dataset.h !== undefined) toggleSlot(b.dataset.key, +b.dataset.di, +b.dataset.h);
+        else toggleDay(b.dataset.key, +b.dataset.di);
+      });
+      $('prev').addEventListener('click', function () { if (offset > 0) { offset--; renderWeek(); } });
+      $('next').addEventListener('click', function () { offset++; renderWeek(); });
+      $('today').addEventListener('click', function () { offset = 0; renderWeek(); $('next').focus(); });
+      $('save').addEventListener('click', save);
+      $('cancel').addEventListener('click', function () { edits.clear(); paint(); });
+      window.addEventListener('beforeunload', function (e) {
+        if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; }
+      });
+
+      if (!L) { show('notice'); $('noticeText').textContent = 'Не загрузился файл calendar-lib.js — обновите страницу.'; $('noticeBtn').hidden = true; }
+      else if (token) enter();
+      else goSetup('');
+    })();
+  </script>
+</body>
+</html>
