@@ -489,19 +489,15 @@
       border-color: #00ff41;
     }
 
-    .cal-table {
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 3px;
+    .cal-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
     }
 
-    .cal-table th {
-      font-weight: normal;
-    }
-
-    .cal-table thead th {
-      padding: 0.2rem 0 0.35rem;
+    .cal-day {
+      min-width: 0;
+      text-align: center;
     }
 
     .cal-dow {
@@ -518,43 +514,56 @@
       font-weight: bold;
       color: #c5e0c5;
       line-height: 1.4;
+      margin-bottom: 0.35rem;
     }
 
-    .cal-table th.weekend .cal-dow {
+    .cal-day.weekend .cal-dow {
       color: #8bc34a;
     }
 
-    .cal-table th.today .cal-date {
+    .cal-day.today .cal-date {
       color: #0a0c0f;
       background: #f0e68c;
       border-radius: 4px;
       width: 1.9em;
-      margin: 0 auto;
+      margin-left: auto;
+      margin-right: auto;
     }
 
-    .cal-table tbody th {
-      width: 3.2rem;
-      padding-right: 0.4rem;
-      text-align: right;
-      color: #6a8a6a;
-      font-size: 0.7rem;
-    }
-
-    .cal-table tbody td {
-      height: 1.7rem;
+    /* Столбик дня: от 10:00 (верх) до 21:00 (низ), зелёным закрашено свободное время */
+    .cal-bar {
+      position: relative;
+      height: 7.5rem;
+      overflow: hidden;
       background: #090e09;
       border: 1px solid #172217;
       border-radius: 4px;
     }
 
-    .cal-table tbody td.free {
-      background: rgba(0, 255, 65, 0.15);
+    .cal-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 255, 65, 0.22);
+      border-top: 1px solid rgba(0, 255, 65, 0.6);
+    }
+
+    .cal-day.free .cal-bar {
       border-color: #3b6e3b;
     }
 
-    .cal-table tbody td.free:hover {
-      background: rgba(0, 255, 65, 0.3);
-      border-color: #00ff41;
+    .cal-time {
+      display: block;
+      margin-top: 0.35rem;
+      min-height: 1.2em;
+      font-size: 0.7rem;
+      color: #8bc34a;
+      white-space: nowrap;
+    }
+
+    .cal-time .short {
+      display: none;
     }
 
     .cal-legend {
@@ -627,18 +636,12 @@
         font-size: 0.9rem;
       }
 
-      .cal-table {
-        border-spacing: 2px;
+      .cal-week {
+        gap: 3px;
       }
 
-      .cal-table tbody th {
-        width: 2.5rem;
-        padding-right: 0.25rem;
-        font-size: 0.62rem;
-      }
-
-      .cal-table tbody td {
-        height: 1.5rem;
+      .cal-bar {
+        height: 6rem;
       }
 
       .cal-dow {
@@ -648,6 +651,18 @@
 
       .cal-date {
         font-size: 0.85rem;
+      }
+
+      .cal-time {
+        font-size: 0.62rem;
+      }
+
+      .cal-time .full {
+        display: none;
+      }
+
+      .cal-time .short {
+        display: inline;
       }
 
       .cal-legend {
@@ -702,11 +717,7 @@
             </div>
             <button type="button" class="cal-btn" id="calNext" aria-label="Следующая неделя">▶</button>
           </div>
-          <table class="cal-table" id="calTable">
-            <caption class="sr-only">Свободное время на неделе</caption>
-            <thead></thead>
-            <tbody></tbody>
-          </table>
+          <div class="cal-week" id="calWeek" role="list"></div>
           <div class="cal-legend">
             <span><i class="cal-sw free"></i>свободно</span>
             <span><i class="cal-sw"></i>недоступно</span>
@@ -873,14 +884,13 @@
         const DOW_FULL = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
         const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
-        const thead = document.querySelector('#calTable thead');
-        const tbody = document.querySelector('#calTable tbody');
+        const weekEl = document.getElementById('calWeek');
         const rangeEl = document.getElementById('calRange');
         const subEl = document.getElementById('calSub');
         const prevBtn = document.getElementById('calPrev');
         const nextBtn = document.getElementById('calNext');
         const todayBtn = document.getElementById('calToday');
-        if (!thead || !tbody || !rangeEl) return;
+        if (!weekEl || !rangeEl) return;
 
         let offset = 0; // 0 — текущая неделя, 1 — следующая и т.д.
 
@@ -895,9 +905,11 @@
           return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
         }
 
-        function isWorkSlot(dayIndex, hour) {
-          if (hour < OPEN_HOUR || hour >= CLOSE_HOUR) return false;
-          return dayIndex >= 5 || hour >= WEEKDAY_FROM;
+        // Первый свободный час дня (или CLOSE_HOUR, если свободного времени уже нет).
+        // Слот свободен, если он ещё не начался.
+        function firstFreeHour(dayIndex, dayMs, now) {
+          const base = dayIndex >= 5 ? OPEN_HOUR : WEEKDAY_FROM;
+          return Math.min(CLOSE_HOUR, Math.max(base, Math.floor((now - dayMs) / HOUR) + 1));
         }
 
         function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -909,20 +921,20 @@
           return node;
         }
 
-        // Год показываем, только если неделя не целиком в текущем году
+        // Год показываем, только если неделя не целиком в текущем году.
+        // Внутри «6 декабря» пробел неразрывный, чтобы на узком экране строка переносилась только по тире.
         function rangeLabel(first, last, currentYear) {
+          const NB = '\u00a0';
           const a = new Date(first), b = new Date(last);
           const sameYear = a.getUTCFullYear() === b.getUTCFullYear();
           const showYear = !sameYear || b.getUTCFullYear() !== currentYear;
-          const year = function(d) { return showYear ? ' ' + d.getUTCFullYear() : ''; };
-          const tail = b.getUTCDate() + ' ' + MONTHS[b.getUTCMonth()] + year(b);
-          if (!sameYear) {
-            return a.getUTCDate() + ' ' + MONTHS[a.getUTCMonth()] + year(a) + ' – ' + tail;
+          const part = function(d, withMonth) {
+            return d.getUTCDate() + (withMonth ? NB + MONTHS[d.getUTCMonth()] : '') + (showYear && withMonth ? NB + d.getUTCFullYear() : '');
+          };
+          if (!sameYear || a.getUTCMonth() !== b.getUTCMonth()) {
+            return part(a, true) + ' – ' + part(b, true);
           }
-          if (a.getUTCMonth() !== b.getUTCMonth()) {
-            return a.getUTCDate() + ' ' + MONTHS[a.getUTCMonth()] + ' – ' + tail;
-          }
-          return a.getUTCDate() + '–' + tail;
+          return a.getUTCDate() + '–' + part(b, true);
         }
 
         function render() {
@@ -937,41 +949,44 @@
           todayBtn.hidden = offset === 0;
           prevBtn.disabled = offset === 0;
 
-          // Шапка: дни недели и числа
-          const headRow = el('tr');
-          headRow.appendChild(el('td')); // пустой угол над колонкой часов
+          weekEl.textContent = '';
           for (let i = 0; i < 7; i++) {
             const dayMs = monday + i * DAY;
             const d = new Date(dayMs);
-            const th = el('th', (i >= 5 ? 'weekend' : '') + (dayMs === todayMs ? ' today' : ''));
-            th.scope = 'col';
-            th.appendChild(el('span', 'cal-dow', DOW[i]));
-            th.appendChild(el('span', 'cal-date', String(d.getUTCDate())));
-            th.setAttribute('aria-label', DOW_FULL[i] + ', ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + (dayMs === todayMs ? ', сегодня' : ''));
-            headRow.appendChild(th);
-          }
-          thead.textContent = '';
-          thead.appendChild(headRow);
+            const from = firstFreeHour(i, dayMs, now);
+            const hasFree = from < CLOSE_HOUR;
+            const dateText = d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+            const timeText = pad(from) + ':00–' + CLOSE_HOUR + ':00';
 
-          // Сетка часов
-          tbody.textContent = '';
-          for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
-            const tr = el('tr');
-            const rowTh = el('th', '', pad(h) + ':00');
-            rowTh.scope = 'row';
-            tr.appendChild(rowTh);
-            for (let i = 0; i < 7; i++) {
-              const dayMs = monday + i * DAY;
-              const free = isWorkSlot(i, h) && dayMs + h * HOUR > now;
-              const td = el('td', free ? 'free' : '');
-              td.appendChild(el('span', 'sr-only', free ? 'свободно' : 'недоступно'));
-              if (free) {
-                const d = new Date(dayMs);
-                td.title = DOW[i] + ', ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ', ' + pad(h) + ':00–' + pad(h + 1) + ':00';
-              }
-              tr.appendChild(td);
+            const day = el('div', 'cal-day' + (i >= 5 ? ' weekend' : '') + (dayMs === todayMs ? ' today' : '') + (hasFree ? ' free' : ''));
+            day.setAttribute('role', 'listitem');
+            day.setAttribute('aria-label', DOW_FULL[i] + ', ' + dateText + (dayMs === todayMs ? ' (сегодня)' : '') + ': ' + (hasFree ? 'свободно ' + timeText : 'нет свободного времени'));
+            if (hasFree) day.title = DOW[i] + ', ' + dateText + ': свободно ' + timeText;
+
+            const head = el('div');
+            head.setAttribute('aria-hidden', 'true');
+            head.appendChild(el('span', 'cal-dow', DOW[i]));
+            head.appendChild(el('span', 'cal-date', String(d.getUTCDate())));
+            day.appendChild(head);
+
+            const bar = el('div', 'cal-bar');
+            bar.setAttribute('aria-hidden', 'true');
+            if (hasFree) {
+              const fill = el('div', 'cal-fill');
+              fill.style.height = ((CLOSE_HOUR - from) / (CLOSE_HOUR - OPEN_HOUR) * 100) + '%';
+              bar.appendChild(fill);
             }
-            tbody.appendChild(tr);
+            day.appendChild(bar);
+
+            const time = el('span', 'cal-time');
+            time.setAttribute('aria-hidden', 'true');
+            if (hasFree) {
+              time.appendChild(el('span', 'full', timeText));
+              time.appendChild(el('span', 'short', from + '–' + CLOSE_HOUR));
+            }
+            day.appendChild(time);
+
+            weekEl.appendChild(day);
           }
         }
 
