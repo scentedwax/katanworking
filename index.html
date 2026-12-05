@@ -77,61 +77,14 @@
     .terminal {
       max-width: 850px;
       width: 100%;
-      background: rgba(10, 15, 10, 0.9);
-      border: 1px solid #2d4a2d;
-      border-radius: 12px;
-      box-shadow: 0 0 40px rgba(0, 255, 65, 0.15), inset 0 0 40px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
       position: relative;
       z-index: 10;
       margin: 0 auto;
     }
 
-    .terminal-header {
-      background: #1a241a;
-      padding: 0.7rem 1.2rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      border-bottom: 1px solid #2d4a2d;
-      border-radius: 12px 12px 0 0;
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .dot.red { background: #ff5f56; }
-    .dot.yellow { background: #ffbd2e; }
-    .dot.green { background: #27c93f; }
-
-    .title {
-      margin-left: 0.8rem;
-      font-size: 0.75rem;
-      color: #5e7a5e;
-      letter-spacing: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .terminal-body {
       padding: 1.8rem;
       position: relative;
-    }
-
-    .prompt {
-      color: #00ff41;
-      font-weight: bold;
-      margin-right: 0.5rem;
-    }
-
-    .command {
-      color: #c5f0c5;
-      font-weight: bold;
-      font-size: 1.1rem;
     }
 
     .ascii-art {
@@ -360,10 +313,6 @@
         font-size: 0.85rem;
       }
 
-      .command {
-        font-size: 1rem;
-      }
-
       .typing {
         font-size: 0.85rem;
       }
@@ -373,28 +322,16 @@
         text-align: center;
         padding: 0.8rem;
       }
-
-      .terminal-header {
-        padding: 0.6rem 0.9rem;
-      }
     }
 
     @media screen and (max-width: 380px) {
       .ascii-art {
         font-size: 0.38rem;
       }
-      
-      .title {
-        font-size: 0.65rem;
-      }
     }
     /* Календарь свободных слотов */
     .schedule {
       margin: 0 0 1.8rem;
-    }
-
-    .schedule-head {
-      margin-bottom: 0.9rem;
     }
 
     .cal {
@@ -682,15 +619,7 @@
   <div class="dead-pixel" aria-hidden="true"></div>
 
   <main class="terminal" role="main">
-    <div class="terminal-header">
-      <div class="dot red"></div>
-      <div class="dot yellow"></div>
-      <div class="dot green"></div>
-      <span class="title">root@fixer_mainframe: ~/identity</span>
-    </div>
     <div class="terminal-body">
-      <p><span class="prompt">➜</span> <span class="command">cat about_me.log</span></p>
-      
       <div class="ascii-art" aria-label="ASCII логотип KATAN">
 ██╗  ██╗ █████╗ ████████╗ █████╗ ███╗   ██╗
 ██║ ██╔╝██╔══██╗╚══██╔══╝██╔══██╗████╗  ██║
@@ -701,11 +630,10 @@
       </div>
 
       <p>
-        <span class="prompt">></span> <span class="typing">Привет! Я тот самый мастер, который решит твою проблему с техникой.</span>
+        <span class="typing">Привет! Я тот самый мастер, который решит твою проблему с техникой.</span>
       </p>
 
-      <section class="schedule" aria-labelledby="schedule-title">
-        <p class="schedule-head"><span class="prompt">➜</span> <span class="command" id="schedule-title">cal --free-slots</span></p>
+      <section class="schedule" aria-label="Свободное время">
         <div class="cal">
           <div class="cal-nav">
             <button type="button" class="cal-btn" id="calPrev" aria-label="Предыдущая неделя">◀</button>
