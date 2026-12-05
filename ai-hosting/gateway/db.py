@@ -41,7 +41,18 @@ CREATE TABLE IF NOT EXISTS usage (
     latency_ms INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS usage_key_ts ON usage(key_id, ts);
+CREATE TABLE IF NOT EXISTS leads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    company TEXT NOT NULL,
+    contact TEXT NOT NULL,
+    message TEXT NOT NULL
+);
 """
+
+# Служебный ключ демо-чата: его настоящий секрет никому не известен, по API им не войти.
+DEMO_KEY_PREFIX = "__demo__"
 
 
 def hash_key(plaintext: str) -> str:
@@ -108,6 +119,20 @@ class Database:
         with self.connect() as conn:
             return conn.execute("UPDATE api_keys SET active = 0 WHERE id = ?", (key_id,)).rowcount > 0
 
+    def ensure_demo_key(self) -> sqlite3.Row:
+        """Служебный ключ, на который записывается расход демо-чата (виден в `admin usage` как «__demo__»)."""
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM api_keys WHERE key_prefix = ?", (DEMO_KEY_PREFIX,)).fetchone()
+            if row is None:
+                conn.execute(
+                    "INSERT INTO api_keys (name, key_hash, key_prefix, created_at, monthly_token_limit, rpm_limit)"
+                    " VALUES (?, ?, ?, ?, ?, ?)",
+                    ("Публичное демо", hash_key(secrets.token_urlsafe(32)), DEMO_KEY_PREFIX,
+                     int(time.time()), 10**12, 10**6),
+                )
+                row = conn.execute("SELECT * FROM api_keys WHERE key_prefix = ?", (DEMO_KEY_PREFIX,)).fetchone()
+            return row
+
     # --- использование ---------------------------------------------------------
     def record_usage(
         self, key_id: int, model: str, endpoint: str, prompt_tokens: int, completion_tokens: int,
@@ -129,6 +154,30 @@ class Database:
                 (key_id, start, end),
             ).fetchone()
         return int(row["t"])
+
+    def day_tokens(self, key_id: int, now: datetime | None = None) -> int:
+        now = now or datetime.now(BILLING_TZ)
+        start = int(datetime(now.year, now.month, now.day, tzinfo=BILLING_TZ).timestamp())
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT COALESCE(SUM(prompt_tokens + completion_tokens), 0) AS t FROM usage"
+                " WHERE key_id = ? AND ts >= ?",
+                (key_id, start),
+            ).fetchone()
+        return int(row["t"])
+
+    # --- заявки ---------------------------------------------------------------
+    def add_lead(self, name: str, company: str, contact: str, message: str) -> int:
+        with self.connect() as conn:
+            cur = conn.execute(
+                "INSERT INTO leads (ts, name, company, contact, message) VALUES (?, ?, ?, ?, ?)",
+                (int(time.time()), name, company, contact, message),
+            )
+            return int(cur.lastrowid)
+
+    def list_leads(self, limit: int = 50) -> list[sqlite3.Row]:
+        with self.connect() as conn:
+            return conn.execute("SELECT * FROM leads ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
 
     def usage_report(self, month: str | None = None) -> tuple[str, list[sqlite3.Row]]:
         start, end, label = month_bounds(month)

@@ -23,6 +23,10 @@ services:
     environment:
       BACKEND_URL: http://ollama:11434/v1
       GATEWAY_DB: /data/gateway.db
+      # Порт опубликован только на 127.0.0.1 (GATEWAY_BIND), доступ у реверс-прокси на этой же машине, поэтому
+      # доверяем его X-Forwarded-For: иначе все посетители выглядели бы одним IP и лимиты демо были бы общими.
+      # Если поставите GATEWAY_BIND=0.0.0.0, задайте тут конкретный адрес прокси, а не *.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-*}
     ports:
       - "${GATEWAY_BIND:-127.0.0.1}:8080:8080"
     volumes:

@@ -4,6 +4,7 @@
     python -m gateway.admin list-keys
     python -m gateway.admin usage --month 2026-12
     python -m gateway.admin revoke 3
+    python -m gateway.admin leads            # заявки с сайта
 """
 from __future__ import annotations
 
@@ -30,6 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("list-keys", help="список ключей")
     revoke = sub.add_parser("revoke", help="отозвать ключ")
     revoke.add_argument("key_id", type=int)
+    leads = sub.add_parser("leads", help="заявки с лендинга (новые сверху)")
+    leads.add_argument("--limit", type=int, default=20)
     usage = sub.add_parser("usage", help="использование по клиентам за месяц")
     usage.add_argument("--month", help="YYYY-MM, по умолчанию текущий (МСК)")
     return parser
@@ -55,6 +58,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Ключ #{args.key_id} не найден", file=sys.stderr)
             return 1
         print(f"Ключ #{args.key_id} отозван")
+    elif args.cmd == "leads":
+        rows = db.list_leads(args.limit)
+        if not rows:
+            print("Заявок пока нет")
+        for r in rows:
+            when = datetime.fromtimestamp(r["ts"]).strftime("%Y-%m-%d %H:%M")
+            print(f"#{r['id']}  {when}  {r['name']}  |  {r['company'] or '—'}  |  {r['contact']}")
+            if r["message"]:
+                print("     " + r["message"].replace("\n", "\n     "))
     elif args.cmd == "usage":
         label, rows = db.usage_report(args.month)
         print(f"Использование за {label} (МСК)")

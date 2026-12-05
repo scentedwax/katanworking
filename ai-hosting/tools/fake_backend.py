@@ -17,6 +17,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 TPS = float(os.environ.get("FAKE_TPS", "20"))
+WORDS = ("Это демонстрационный ответ заглушки. Настоящая модель подключается через переменную BACKEND_URL, "
+         "а шлюз, ключи и сайт при этом не меняются. ").split()
 SLOTS = int(os.environ.get("FAKE_SLOTS", "2"))
 app = FastAPI()
 active = 0
@@ -31,7 +33,7 @@ async def models():
 async def chat(request: Request):
     global active
     body = await request.json()
-    n = min(int(body.get("max_tokens") or 40), 40)
+    n = min(int(body.get("max_tokens") or 40), 60)
     prompt_tokens = len(json.dumps(body.get("messages", []), ensure_ascii=False)) // 3
     include_usage = bool((body.get("stream_options") or {}).get("include_usage"))
     usage = {"prompt_tokens": prompt_tokens, "completion_tokens": n, "total_tokens": prompt_tokens + n}
@@ -48,7 +50,7 @@ async def chat(request: Request):
             active -= 1
         return JSONResponse({"object": "chat.completion", "model": body.get("model"), "usage": usage,
                              "choices": [{"index": 0, "finish_reason": "stop",
-                                          "message": {"role": "assistant", "content": "слово " * n}}]})
+                                          "message": {"role": "assistant", "content": "".join(WORDS[i % len(WORDS)] + " " for i in range(n))}}]})
 
     async def gen():
         global active
@@ -56,7 +58,7 @@ async def chat(request: Request):
         try:
             for i in range(n):
                 await delay()
-                chunk = {"object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": "слово "}}]}
+                chunk = {"object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": WORDS[i % len(WORDS)] + " "}}]}
                 if include_usage:
                     chunk["usage"] = None
                 yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
