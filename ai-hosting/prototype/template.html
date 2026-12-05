@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Прототип Частного ИИ</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Только для прототипа: баннер, вкладки, панель чата и список заявок. Остальное берётся из style.css сайта. */
+    .proto-banner { background: var(--ink); color: var(--paper); font-size: 0.9rem; }
+    .proto-banner .wrap { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 0; align-items: baseline; }
+    .proto-banner b { color: var(--signal); font-weight: 400; }
+    .top__row { flex-wrap: wrap; padding-block: 6px; }
+    .tabs { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1.5px solid transparent; border-radius: 999px;
+      font-size: 0.95rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-current="page"] { color: var(--ink); border-color: var(--ink); }
+    .tab__count { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--signal); color: var(--on-signal);
+      font: 400 0.75rem/22px var(--mono); text-align: center; }
+    .view[hidden] { display: none; }
+    .fakelink { text-decoration: underline; text-underline-offset: 3px; color: var(--signal-ink); }
+
+    .chat-view { padding: 20px 0 32px; }
+    .chat-panel { display: flex; flex-direction: column; height: min(720px, 78vh); min-height: 460px; overflow: hidden;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+    .chat-panel .notice { margin: 12px var(--gutter) 0; }
+    .chat-panel .composer { padding-bottom: 14px; }
+
+    .leads { padding: clamp(28px, 5vw, 56px) 0; }
+    .lead-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+    .lead-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .lead__who { font: 600 1.05rem var(--display); }
+    .lead__meta { color: var(--muted); font-size: 0.95rem; }
+    .lead__msg { grid-column: 1; grid-row: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .lead__time { color: var(--muted); text-align: right; }
+    .lead-item .btn { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; }
+    .empty { padding: 28px 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <div class="proto-banner" role="note">
+    <div class="wrap">
+      <b class="mono">ПРОТОТИП</b>
+      <span>Так будет выглядеть и работать сервис. Два отличия от настоящего: в демо-чате отвечает Claude, а не ваша модель; заявки сохраняются внутри этого прототипа и видны на вкладке «Заявки».</span>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="#site">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><circle cx="16" cy="16" r="4.5"/></svg>
+        <span>Частный ИИ</span>
+      </a>
+      <nav class="tabs" aria-label="Разделы прототипа">
+        <a class="tab" href="#site" data-view="site">Сайт клиента</a>
+        <a class="tab" href="#chat" data-view="chat">Демо-чат</a>
+        <a class="tab" href="#leads" data-view="leads">Заявки <span class="tab__count" id="leads-count" hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="view-site" class="view">
+<!--LANDING-->
+    </section>
+
+    <section id="view-chat" class="view chat-view" hidden>
+      <div class="wrap">
+        <div class="chat-panel">
+          <p class="notice">Прототип: в этом окне отвечает Claude. В вашем сервисе здесь будет ваша модель на вашем сервере. Не вводите персональные данные.</p>
+          <div class="log" id="log" role="log" aria-live="polite" aria-label="Диалог с ассистентом">
+            <div class="msg msg--assistant" id="greeting">
+              <span class="msg__who mono">модель</span>
+              <div class="msg__body">Здравствуйте! Я демо-версия ассистента. Спросите что-нибудь или выберите пример ниже.</div>
+              <div class="chips" id="chips">
+                <button class="chip" type="button">Составь вежливый ответ клиенту, который просит вернуть оплату за услугу</button>
+                <button class="chip" type="button">Объясни простыми словами, что такое НДС и кто его платит</button>
+                <button class="chip" type="button">Выдели сумму и срок из письма: «Просим оплатить счёт №48 на 125 000 ₽ до 14 декабря»</button>
+              </div>
+            </div>
+          </div>
+          <form class="composer" id="composer">
+            <label class="skip" for="input">Ваше сообщение</label>
+            <textarea id="input" rows="1" maxlength="1500" placeholder="Напишите сообщение" autocomplete="off"></textarea>
+            <button class="btn btn--signal" type="submit" id="send">Отправить</button>
+            <button class="btn" type="button" id="stop" hidden>Остановить</button>
+            <div class="composer__meta mono">
+              <span><span id="counter">0 / 1500</span> · Enter отправляет, Shift+Enter переносит строку</span>
+              <button class="linklike" type="button" id="reset">Новый диалог</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-leads" class="view" hidden>
+      <div class="wrap leads">
+        <div class="section__head">
+          <h2>Заявки с сайта</h2>
+          <p class="muted">Так владелец видит заявки. Отправьте заявку на вкладке «Сайт клиента», внизу страницы, и она появится здесь. В настоящем сервисе список выдаёт команда <span class="mono">python -m gateway.admin leads</span>, а о новой заявке приходит уведомление в Telegram.</p>
+        </div>
+        <p class="status" id="leads-status" role="status" aria-live="polite"></p>
+        <ul class="lead-list" id="lead-list"></ul>
+        <p class="empty" id="lead-empty" hidden>Заявок пока нет.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span>© 2026 ИП Фамилия И. О. · прототип</span>
+      <span>Реквизиты и контакты задаются в site/config.js</span>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const all = (sel) => document.querySelectorAll(sel);
+    // Возможности страницы (ответы Claude, база заявок) подключаются позже; без них страница остаётся рабочей.
+    const use = (name) => (window.claude && window.claude.use ? window.claude.use(name) : Promise.resolve(null))
+      .catch(() => null);
+    const VIEWS = ["site", "chat", "leads"];
+
+    // ---------- вкладки: адрес вида #chat; якоря лендинга (#request и др.) открывают вкладку «Сайт» ----------
+    function route() {
+      const name = location.hash.slice(1);
+      const target = name && !VIEWS.includes(name) ? $(name) : null;
+      const view = VIEWS.includes(name) ? name : "site";
+      VIEWS.forEach((v) => { $("view-" + v).hidden = v !== view; });
+      all(".tab").forEach((t) => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
+      if (target && $("view-site").contains(target)) target.scrollIntoView();
+      else window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", route);
+    route();
+
+    // ---------- демо-чат: отвечает Claude через возможность sample ----------
+    const SYSTEM = "Ты — демонстрационный ИИ-ассистент сервиса приватного ИИ для бизнеса. Отвечай по-русски, коротко (до 120 слов) и по делу. " +
+      "Если не уверен в ответе, так и скажи: не выдумывай факты, цифры и ссылки. Не проси у пользователя персональные данные.";
+    const ERRORS = {
+      not_granted: "Прототип не получил разрешения на ответы. Разрешите их в окне запроса и повторите сообщение.",
+      rate_limited: "Вы отправляете слишком часто. Подождите немного и повторите.",
+    };
+    const log = $("log"), form = $("composer"), input = $("input"), send = $("send"), stop = $("stop");
+    const counter = $("counter"), chips = $("chips"), greeting = $("greeting");
+    let sample = null, history = [], controller = null;
+    use("sample").then((s) => { sample = s; });
+
+    function bubble(role, text, extra, label) {
+      const wrap = document.createElement("div");
+      wrap.className = ("msg msg--" + role + " " + (extra || "")).trim();
+      const who = document.createElement("span");
+      who.className = "msg__who mono";
+      who.textContent = label || (role === "user" ? "вы" : "модель");
+      const body = document.createElement("div");
+      body.className = "msg__body";
+      body.textContent = text;
+      wrap.append(who, body);
+      log.append(wrap);
+      log.scrollTop = log.scrollHeight;
+      return { wrap, body };
+    }
+    function setBusy(busy) {
+      send.hidden = busy; stop.hidden = !busy; input.disabled = busy;
+      if (!busy) input.focus({ preventScroll: true });
+    }
+    function autosize() {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 160) + "px";
+      counter.textContent = input.value.length + " / " + input.maxLength;
+    }
+    function systemNote(text) {
+      const note = bubble("assistant", text, "msg--error", "система");
+      note.wrap.setAttribute("role", "alert");
+    }
+
+    async function ask(text) {
+      if (controller) return;
+      if (!sample) {
+        input.value = text;
+        systemNote("Живой чат недоступен в этом окне просмотра. Откройте прототип по ссылке на claude.ai.");
+        return;
+      }
+      chips.hidden = true;
+      bubble("user", text);
+      history.push({ role: "user", content: text });
+      const reply = bubble("assistant", "", "msg--pending");
+      controller = new AbortController();
+      setBusy(true);
+      // Память у вызова нет: отправляем инструкцию и последние реплики; список обязан начинаться с реплики пользователя.
+      let turns = history.slice(-10);
+      while (turns.length && turns[0].role !== "user") turns = turns.slice(1);
+      const messages = turns.map((m, i) => ({ role: m.role, content: i === 0 ? SYSTEM + "\n\n---\n\n" + m.content : m.content }));
+      let answer = "";
+      try {
+        const res = await sample(messages, {
+          signal: controller.signal, cache: false,
+          onText: ({ text: whole }) => { answer = whole; reply.body.textContent = whole; log.scrollTop = log.scrollHeight; },
+        });
+        answer = (res && res.text) || answer;
+        reply.body.textContent = answer;
+        if (!answer.trim()) throw { code: "empty" };
+        history.push({ role: "assistant", content: answer });
+      } catch (error) {
+        const partial = (error && error.text) || answer;
+        if (controller.signal.aborted) {
+          if (partial.trim()) history.push({ role: "assistant", content: partial });
+          else { history.pop(); reply.wrap.remove(); }
+        } else {
+          if (partial.trim()) { history.push({ role: "assistant", content: partial }); reply.body.textContent = partial; }
+          else { history.pop(); reply.wrap.remove(); input.value = text; }
+          systemNote(ERRORS[error && error.code] || "Не получилось получить ответ. Попробуйте ещё раз.");
+        }
+      } finally {
+        reply.wrap.classList.remove("msg--pending");
+        controller = null;
+        setBusy(false);
+        autosize();
+      }
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      ask(text);
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    });
+    input.addEventListener("input", autosize);
+    stop.addEventListener("click", () => controller && controller.abort());
+    chips.addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) ask(c.textContent); });
+    $("reset").addEventListener("click", () => {
+      if (controller) controller.abort();
+      history = [];
+      log.replaceChildren(greeting);
+      chips.hidden = false;
+      input.value = "";
+      autosize();
+    });
+    autosize();
+
+    // ---------- заявки: форма на лендинге пишет в базу прототипа, вкладка «Заявки» её показывает ----------
+    let db = null;
+    const leadForm = $("lead-form"), leadStatus = $("lead-status"), leadSubmit = $("lead-submit");
+    const say = (text, isError) => { leadStatus.textContent = text; leadStatus.classList.toggle("status--error", !!isError); };
+    const value = (id) => $(id).value.trim();
+
+    leadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!leadForm.reportValidity()) return;
+      if (value("f-website")) { leadForm.hidden = true; $("lead-thanks").hidden = false; return; } // ловушка для ботов
+      if (!db) { say("Сохранение заявок недоступно в этом окне просмотра. Откройте прототип по ссылке на claude.ai.", true); return; }
+      leadSubmit.disabled = true;
+      say("Отправляем…");
+      try {
+        await db.collection("leads").add({
+          ts: Date.now(), name: value("f-name"), company: value("f-company"),
+          contact: value("f-contact"), message: value("f-message"),
+        });
+        leadForm.hidden = true;
+        const thanks = $("lead-thanks");
+        thanks.hidden = false;
+        thanks.focus();
+      } catch (error) {
+        say(error && error.code === "quota_exceeded" ? "В прототипе закончилось место для заявок. Удалите старые на вкладке «Заявки»."
+          : "Не удалось сохранить заявку. Попробуйте ещё раз.", true);
+      } finally {
+        leadSubmit.disabled = false;
+      }
+    });
+
+    function renderLeads(docs) {
+      const list = $("lead-list");
+      list.replaceChildren();
+      docs.forEach((d) => {
+        const lead = d.data() || {};
+        const li = document.createElement("li");
+        li.className = "lead-item";
+        const who = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "lead__who";
+        name.textContent = String(lead.name || "Без имени");
+        const meta = document.createElement("div");
+        meta.className = "lead__meta";
+        meta.textContent = [lead.company, lead.contact].filter(Boolean).join(" · ");
+        who.append(name, meta);
+        const time = document.createElement("div");
+        time.className = "lead__time mono";
+        time.textContent = lead.ts ? new Date(lead.ts).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : "";
+        li.append(who, time);
+        if (lead.message) {
+          const msg = document.createElement("p");
+          msg.className = "lead__msg";
+          msg.textContent = String(lead.message);
+          li.append(msg);
+        }
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn--small";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => { del.disabled = true; db.doc("leads/" + d.id).delete().catch(() => { del.disabled = false; }); });
+        li.append(del);
+        list.append(li);
+      });
+      $("lead-empty").hidden = docs.length > 0;
+      const count = $("leads-count");
+      count.textContent = String(docs.length);
+      count.hidden = docs.length === 0;
+    }
+
+    use("db").then((d) => {
+      db = d;
+      if (!d) { leadStatus.textContent = ""; $("leads-status").textContent = "Список заявок недоступен в этом окне просмотра."; return; }
+      const slow = setTimeout(() => { $("leads-status").textContent = "Заявки пока не загрузились. Проверьте соединение."; }, 10000);
+      d.collection("leads").orderBy("ts", "desc").limit(200).onSnapshot(
+        (snap) => { clearTimeout(slow); $("leads-status").textContent = ""; renderLeads(snap.docs); },
+        () => { clearTimeout(slow); $("leads-status").textContent = "Не удалось загрузить заявки."; },
+      );
+    });
+  })();
+  </script>
+</body>
+</html>
