@@ -1,0 +1,33 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    # Порты Ollama наружу не публикуем: к нему ходит только шлюз внутри сети compose.
+    # Для видеокарты NVIDIA (нужен nvidia-container-toolkit) раскомментируйте:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  gateway:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    env_file: .env
+    environment:
+      BACKEND_URL: http://ollama:11434/v1
+      GATEWAY_DB: /data/gateway.db
+    ports:
+      - "${GATEWAY_BIND:-127.0.0.1}:8080:8080"
+    volumes:
+      - gatewaydata:/data
+
+volumes:
+  ollama:
+  gatewaydata:
