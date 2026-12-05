@@ -387,6 +387,278 @@
         font-size: 0.65rem;
       }
     }
+    /* Календарь свободных слотов */
+    .schedule {
+      margin: 0 0 1.8rem;
+    }
+
+    .schedule-head {
+      margin-bottom: 0.9rem;
+    }
+
+    .cal {
+      background: #0c130c;
+      border: 1px solid #2f4a2f;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .cal-title {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .cal-range {
+      color: #e0f0e0;
+      font-weight: bold;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .cal-sub {
+      min-height: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6a8a6a;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    .cal-btn {
+      flex-shrink: 0;
+      width: 2.4rem;
+      height: 2.4rem;
+      background: transparent;
+      border: 1px solid #3b6e3b;
+      color: #b7e4b0;
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .cal-btn:hover:not(:disabled) {
+      background: #1f3a1f;
+      border-color: #00ff41;
+      color: #fff;
+      box-shadow: 0 0 12px #00ff4155;
+    }
+
+    .cal-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .cal-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .cal-btn:focus-visible,
+    .cal-today:focus-visible {
+      outline: 2px solid #00ff41;
+      outline-offset: 2px;
+    }
+
+    .cal-today {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px dashed #3b6e3b;
+      color: #b7e4b0;
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      padding: 0 0 1px;
+      cursor: pointer;
+    }
+
+    .cal-today:hover {
+      color: #00ff41;
+      border-color: #00ff41;
+    }
+
+    .cal-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 3px;
+    }
+
+    .cal-table th {
+      font-weight: normal;
+    }
+
+    .cal-table thead th {
+      padding: 0.2rem 0 0.35rem;
+    }
+
+    .cal-dow {
+      display: block;
+      font-size: 0.7rem;
+      color: #6a8a6a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .cal-date {
+      display: block;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #c5e0c5;
+      line-height: 1.4;
+    }
+
+    .cal-table th.weekend .cal-dow {
+      color: #8bc34a;
+    }
+
+    .cal-table th.today .cal-date {
+      color: #0a0c0f;
+      background: #f0e68c;
+      border-radius: 4px;
+      width: 1.9em;
+      margin: 0 auto;
+    }
+
+    .cal-table tbody th {
+      width: 3.2rem;
+      padding-right: 0.4rem;
+      text-align: right;
+      color: #6a8a6a;
+      font-size: 0.7rem;
+    }
+
+    .cal-table tbody td {
+      height: 1.7rem;
+      background: #090e09;
+      border: 1px solid #172217;
+      border-radius: 4px;
+    }
+
+    .cal-table tbody td.free {
+      background: rgba(0, 255, 65, 0.15);
+      border-color: #3b6e3b;
+    }
+
+    .cal-table tbody td.free:hover {
+      background: rgba(0, 255, 65, 0.3);
+      border-color: #00ff41;
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 1.2rem;
+      margin-top: 0.8rem;
+      color: #6a8a6a;
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .cal-sw {
+      display: inline-block;
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 3px;
+      background: #090e09;
+      border: 1px solid #172217;
+    }
+
+    .cal-sw.free {
+      background: rgba(0, 255, 65, 0.15);
+      border-color: #3b6e3b;
+    }
+
+    .cal-hint {
+      margin-left: auto;
+    }
+
+    .cal-hint a {
+      color: #b7e4b0;
+      text-decoration: underline dotted;
+    }
+
+    .cal-hint a:hover {
+      color: #00ff41;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    @media screen and (max-width: 600px) {
+      .schedule {
+        margin-bottom: 1.2rem;
+      }
+
+      .cal {
+        padding: 0.7rem 0.4rem;
+      }
+
+      .cal-nav {
+        padding: 0 0.3rem;
+      }
+
+      .cal-range {
+        font-size: 0.9rem;
+      }
+
+      .cal-table {
+        border-spacing: 2px;
+      }
+
+      .cal-table tbody th {
+        width: 2.5rem;
+        padding-right: 0.25rem;
+        font-size: 0.62rem;
+      }
+
+      .cal-table tbody td {
+        height: 1.5rem;
+      }
+
+      .cal-dow {
+        font-size: 0.62rem;
+        letter-spacing: 0;
+      }
+
+      .cal-date {
+        font-size: 0.85rem;
+      }
+
+      .cal-legend {
+        padding: 0 0.3rem;
+      }
+
+      .cal-hint {
+        margin-left: 0;
+        flex-basis: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -415,6 +687,35 @@
       <p>
         <span class="prompt">></span> <span class="typing">Привет! Я тот самый мастер, который решит твою проблему с техникой.</span>
       </p>
+
+      <section class="schedule" aria-labelledby="schedule-title">
+        <p class="schedule-head"><span class="prompt">➜</span> <span class="command" id="schedule-title">cal --free-slots</span></p>
+        <div class="cal">
+          <div class="cal-nav">
+            <button type="button" class="cal-btn" id="calPrev" aria-label="Предыдущая неделя">◀</button>
+            <div class="cal-title">
+              <div class="cal-range" id="calRange" aria-live="polite"></div>
+              <div class="cal-sub">
+                <span id="calSub"></span>
+                <button type="button" class="cal-today" id="calToday" hidden>← к текущей неделе</button>
+              </div>
+            </div>
+            <button type="button" class="cal-btn" id="calNext" aria-label="Следующая неделя">▶</button>
+          </div>
+          <table class="cal-table" id="calTable">
+            <caption class="sr-only">Свободное время на неделе</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+          <div class="cal-legend">
+            <span><i class="cal-sw free"></i>свободно</span>
+            <span><i class="cal-sw"></i>недоступно</span>
+            <span>время московское (МСК)</span>
+            <span class="cal-hint">Записаться: <a href="https://t.me/katanworking">@katanworking</a></span>
+          </div>
+          <noscript><p class="cal-legend">Свободно: суббота и воскресенье с 10:00 до 21:00, в будни с 18:00 до 21:00 (МСК).</p></noscript>
+        </div>
+      </section>
 
       <div class="info-grid">
         <div class="card">
@@ -558,6 +859,139 @@
           output.innerHTML = `<span style="font-family: monospace;">${random}</span>`;
         });
       }
+
+      // Календарь свободных слотов (текущая неделя + листание вперёд без ограничений)
+      (function() {
+        const TZ = 'Europe/Moscow';
+        const OPEN_HOUR = 10;     // начало дня
+        const CLOSE_HOUR = 21;    // конец дня: последний слот заканчивается в 21:00
+        const WEEKDAY_FROM = 18;  // пн–пт свободны с этого часа; сб и вс — весь день
+        const DAY = 86400000;
+        const HOUR = 3600000;
+
+        const DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        const DOW_FULL = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+        const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+        const thead = document.querySelector('#calTable thead');
+        const tbody = document.querySelector('#calTable tbody');
+        const rangeEl = document.getElementById('calRange');
+        const subEl = document.getElementById('calSub');
+        const prevBtn = document.getElementById('calPrev');
+        const nextBtn = document.getElementById('calNext');
+        const todayBtn = document.getElementById('calToday');
+        if (!thead || !tbody || !rangeEl) return;
+
+        let offset = 0; // 0 — текущая неделя, 1 — следующая и т.д.
+
+        // «Сейчас» по Москве, записанное как UTC-момент: так вся календарная арифметика
+        // не зависит от часового пояса посетителя и переходов на летнее время.
+        function mskNow() {
+          const p = {};
+          new Intl.DateTimeFormat('en-GB', {
+            timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric',
+            hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+          }).formatToParts(new Date()).forEach(function(x) { p[x.type] = x.value; });
+          return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+        }
+
+        function isWorkSlot(dayIndex, hour) {
+          if (hour < OPEN_HOUR || hour >= CLOSE_HOUR) return false;
+          return dayIndex >= 5 || hour >= WEEKDAY_FROM;
+        }
+
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+        function el(tag, className, text) {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
+
+        // Год показываем, только если неделя не целиком в текущем году
+        function rangeLabel(first, last, currentYear) {
+          const a = new Date(first), b = new Date(last);
+          const sameYear = a.getUTCFullYear() === b.getUTCFullYear();
+          const showYear = !sameYear || b.getUTCFullYear() !== currentYear;
+          const year = function(d) { return showYear ? ' ' + d.getUTCFullYear() : ''; };
+          const tail = b.getUTCDate() + ' ' + MONTHS[b.getUTCMonth()] + year(b);
+          if (!sameYear) {
+            return a.getUTCDate() + ' ' + MONTHS[a.getUTCMonth()] + year(a) + ' – ' + tail;
+          }
+          if (a.getUTCMonth() !== b.getUTCMonth()) {
+            return a.getUTCDate() + ' ' + MONTHS[a.getUTCMonth()] + ' – ' + tail;
+          }
+          return a.getUTCDate() + '–' + tail;
+        }
+
+        function render() {
+          const now = mskNow();
+          const t = new Date(now);
+          const todayMs = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+          const monday = todayMs - ((t.getUTCDay() + 6) % 7) * DAY + offset * 7 * DAY;
+
+          rangeEl.textContent = rangeLabel(monday, monday + 6 * DAY, t.getUTCFullYear());
+          subEl.textContent = 'текущая неделя';
+          subEl.hidden = offset !== 0;
+          todayBtn.hidden = offset === 0;
+          prevBtn.disabled = offset === 0;
+
+          // Шапка: дни недели и числа
+          const headRow = el('tr');
+          headRow.appendChild(el('td')); // пустой угол над колонкой часов
+          for (let i = 0; i < 7; i++) {
+            const dayMs = monday + i * DAY;
+            const d = new Date(dayMs);
+            const th = el('th', (i >= 5 ? 'weekend' : '') + (dayMs === todayMs ? ' today' : ''));
+            th.scope = 'col';
+            th.appendChild(el('span', 'cal-dow', DOW[i]));
+            th.appendChild(el('span', 'cal-date', String(d.getUTCDate())));
+            th.setAttribute('aria-label', DOW_FULL[i] + ', ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + (dayMs === todayMs ? ', сегодня' : ''));
+            headRow.appendChild(th);
+          }
+          thead.textContent = '';
+          thead.appendChild(headRow);
+
+          // Сетка часов
+          tbody.textContent = '';
+          for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+            const tr = el('tr');
+            const rowTh = el('th', '', pad(h) + ':00');
+            rowTh.scope = 'row';
+            tr.appendChild(rowTh);
+            for (let i = 0; i < 7; i++) {
+              const dayMs = monday + i * DAY;
+              const free = isWorkSlot(i, h) && dayMs + h * HOUR > now;
+              const td = el('td', free ? 'free' : '');
+              td.appendChild(el('span', 'sr-only', free ? 'свободно' : 'недоступно'));
+              if (free) {
+                const d = new Date(dayMs);
+                td.title = DOW[i] + ', ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ', ' + pad(h) + ':00–' + pad(h + 1) + ':00';
+              }
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+          }
+        }
+
+        prevBtn.addEventListener('click', function() {
+          if (offset > 0) { offset--; render(); }
+        });
+        nextBtn.addEventListener('click', function() {
+          offset++;
+          render();
+        });
+        todayBtn.addEventListener('click', function() {
+          offset = 0;
+          render();
+          nextBtn.focus();
+        });
+
+        render();
+        // Страница может долго быть открытой: обновляем прошедшие слоты и смену недели
+        setInterval(render, 60000);
+      })();
 
       // Мерцание пикселя
       const deadPixel = document.querySelector('.dead-pixel');
